@@ -133,8 +133,7 @@ fn spawn_conversion_task(
         let stderr_msg = result
             .as_ref()
             .err()
-            .map(std::string::ToString::to_string)
-            .unwrap_or_default();
+            .map_or_default(std::string::ToString::to_string);
         (
             input,
             preset_idx,
