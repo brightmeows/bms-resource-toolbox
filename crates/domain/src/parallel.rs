@@ -109,7 +109,7 @@ mod tests {
     async fn test_collect_subdirs_empty_root() {
         let dir = TempDir::new().unwrap();
         let dirs = collect_subdirs(dir.path()).await.unwrap();
-        assert!(dirs.is_empty());
+        assert_eq!(dirs, [] as [std::path::PathBuf; 0]);
     }
 
     #[tokio::test]
