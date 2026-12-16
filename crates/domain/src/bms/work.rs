@@ -78,10 +78,7 @@ pub fn extract_work_name(
         a.0.cmp(&b.0)
     });
 
-    let best_candidate = candidates
-        .first()
-        .map(|(s, _)| s.clone())
-        .unwrap_or_default();
+    let best_candidate = candidates.first().map_or_default(|(s, _)| s.clone());
 
     // Post-processing
     post_process(
