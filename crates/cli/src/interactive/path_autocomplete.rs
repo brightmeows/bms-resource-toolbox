@@ -41,8 +41,7 @@ impl inquire::Autocomplete for DirAutocomplete {
             };
             let last_component = input_path
                 .file_name()
-                .map(|n| n.to_string_lossy().to_string())
-                .unwrap_or_default();
+                .map_or_default(|n| n.to_string_lossy().to_string());
             (parent_path, last_component, input.starts_with('~'))
         } else {
             return Ok(Vec::new());
@@ -108,6 +107,10 @@ impl inquire::Autocomplete for DirAutocomplete {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "测试夹具用同步 fs 准备临时目录树"
+)]
 mod tests {
     use super::*;
     use inquire::Autocomplete;
