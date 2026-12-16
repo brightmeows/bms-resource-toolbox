@@ -235,7 +235,7 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         *super::TEST_DATA_DIR.lock().unwrap() = Some(tmp.path().to_path_buf());
 
-        assert!(read_history().is_empty());
+        assert_eq!(read_history(), [] as [std::string::String; 0]);
 
         add_to_history("/path/to/dir1");
         add_to_history("/path/to/dir2");
@@ -275,7 +275,7 @@ mod tests {
         *super::TEST_DATA_DIR.lock().unwrap() = Some(tmp.path().to_path_buf());
 
         add_to_history("");
-        assert!(read_history().is_empty());
+        assert_eq!(read_history(), [] as [std::string::String; 0]);
 
         *super::TEST_DATA_DIR.lock().unwrap() = None;
     }

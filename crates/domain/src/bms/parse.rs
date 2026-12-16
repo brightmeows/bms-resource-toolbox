@@ -78,8 +78,7 @@ pub fn parse_bms_content(content: &str) -> BMSInfo {
             let value_str = line.replace("#BMP", "").trim().to_string();
             let ext = std::path::Path::new(&value_str)
                 .extension()
-                .map(|e| format!(".{}", e.to_string_lossy()))
-                .unwrap_or_default();
+                .map_or_default(|e| format!(".{}", e.to_string_lossy()));
             bmp_formats.push(ext);
         }
     }
@@ -166,8 +165,7 @@ pub fn parse_bmson_content(content: &str) -> Result<BMSInfo, serde_json::Error> 
             if let Some(name) = header.get("name").and_then(|v| v.as_str()) {
                 let ext = std::path::Path::new(name)
                     .extension()
-                    .map(|e| format!(".{}", e.to_string_lossy()))
-                    .unwrap_or_default();
+                    .map_or_default(|e| format!(".{}", e.to_string_lossy()));
                 bmp_formats.push(ext);
             }
         }
@@ -290,7 +288,7 @@ mod tests {
         assert_eq!(info.genre, "");
         assert_eq!(info.difficulty, BMSDifficulty::Unknown);
         assert_eq!(info.playlevel, 0);
-        assert!(info.bmp_formats.is_empty());
+        assert_eq!(info.bmp_formats, [] as [std::string::String; 0]);
     }
 
     #[test]
