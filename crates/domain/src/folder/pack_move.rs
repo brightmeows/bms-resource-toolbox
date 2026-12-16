@@ -188,10 +188,7 @@ async fn plan_move_file(
             }
             for i in 0..100 {
                 let stem = dst_path.file_stem().unwrap_or_default().to_string_lossy();
-                let ext = dst_path
-                    .extension()
-                    .map(|e| e.to_string_lossy())
-                    .unwrap_or_default();
+                let ext = dst_path.extension().map_or_default(|e| e.to_string_lossy());
                 let new_name = format!("{stem}.{i}.{ext}");
                 let new_dst = dst_path.with_file_name(new_name);
                 if new_dst.is_file() {
@@ -210,10 +207,7 @@ async fn plan_move_file(
             }
             for i in 0..100 {
                 let stem = dst_path.file_stem().unwrap_or_default().to_string_lossy();
-                let ext = dst_path
-                    .extension()
-                    .map(|e| e.to_string_lossy())
-                    .unwrap_or_default();
+                let ext = dst_path.extension().map_or_default(|e| e.to_string_lossy());
                 let new_name = format!("{stem}.{i}.{ext}");
                 let new_dst_path = dst_path.with_file_name(new_name);
                 if new_dst_path.is_file() {
