@@ -16,8 +16,7 @@ pub async fn extract_archive(archive_path: &Path, output_dir: &Path) -> anyhow::
     let ext = archive_path
         .extension()
         .and_then(|e| e.to_str())
-        .map(str::to_lowercase)
-        .unwrap_or_default();
+        .map_or_default(str::to_lowercase);
 
     fs::create_dir_all(output_dir).await?;
 
