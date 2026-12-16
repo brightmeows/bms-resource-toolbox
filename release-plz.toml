@@ -1,0 +1,13 @@
+# Crates are installed with cargo install --git and are not published to
+# crates.io, so publishing stays off for every workspace member.
+[[package]]
+name = "bms_res_tb_cli"
+publish = false
+
+[[package]]
+name = "bms_res_tb_domain"
+publish = false
+
+[[package]]
+name = "bms_res_tb_infra"
+publish = false
