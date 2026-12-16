@@ -12,17 +12,28 @@ const CHART_EXTS: &[&str] = &["bms", "bme", "bml", "pms", "bmson"];
 /// Returns the expanded path. If `~` is not at the start or HOME is unset,
 /// returns the original path unchanged.
 #[must_use]
+fn home_dir() -> Option<PathBuf> {
+    std::env::var_os("HOME")
+        .filter(|home| !home.is_empty())
+        .map(PathBuf::from)
+        .or_else(std::env::home_dir)
+}
+
+#[must_use]
 pub fn expand_tilde(path: &str) -> PathBuf {
-    if !path.starts_with('~') {
-        return PathBuf::from(path);
-    }
-    let Some(home) = std::env::var("HOME").ok() else {
+    let Some(rest) = path.strip_prefix('~') else {
         return PathBuf::from(path);
     };
-    if path == "~" || path == "~/" {
-        return PathBuf::from(&home);
+    if rest.starts_with(|c: char| c.is_alphabetic()) {
+        return PathBuf::from(path);
     }
-    PathBuf::from(path.replacen('~', &home, 1))
+    let Some(home) = home_dir() else {
+        return PathBuf::from(path);
+    };
+    match rest.strip_prefix('/') {
+        Some(rel) => home.join(rel),
+        None => home,
+    }
 }
 
 /// Check if a path exists and is a directory.
@@ -147,18 +158,21 @@ pub fn validate_path(path: &Path, semantic: super::types::PathSemantic) -> Resul
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "测试夹具用同步 fs 准备临时目录树"
+)]
 mod tests {
     use super::*;
     use tempfile::TempDir;
 
     #[test]
     fn test_expand_tilde() {
-        let home = std::env::var("HOME").unwrap_or_else(|_| "/home/user".to_string());
-        assert_eq!(expand_tilde("~"), PathBuf::from(&home));
-        assert_eq!(
-            expand_tilde("~/docs"),
-            PathBuf::from(format!("{home}/docs"))
-        );
+        let Some(home) = home_dir() else {
+            return;
+        };
+        assert_eq!(expand_tilde("~"), home);
+        assert_eq!(expand_tilde("~/docs"), home.join("docs"));
         assert_eq!(expand_tilde("/abs/path"), PathBuf::from("/abs/path"));
         assert_eq!(expand_tilde("rel/path"), PathBuf::from("rel/path"));
     }
