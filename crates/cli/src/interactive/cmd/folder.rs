@@ -83,7 +83,7 @@ impl InteractiveCommand for Rename {
 
 // ── UndoSetName ─────────────────────────────────────────
 
-/// Undo rename: remove " [artist]" suffix.
+/// Undo rename: remove " \[artist\]" suffix.
 pub struct UndoSetName;
 
 #[async_trait]
