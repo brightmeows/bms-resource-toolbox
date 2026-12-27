@@ -58,10 +58,13 @@ fn extract_zip(file: std::fs::File, output_dir: &Path) -> Result<(), std::io::Er
 
         let decoded_name = if let Some(enclosed) = file.enclosed_name() {
             enclosed.to_string_lossy().to_string()
-        } else if use_cp932 {
-            decode_cp932_filename(file.name()).unwrap_or_else(|| file.name().to_string())
         } else {
-            file.name().to_string()
+            let name = file.name()?;
+            if use_cp932 {
+                decode_cp932_filename(&name).unwrap_or_else(|| name.to_string())
+            } else {
+                name.to_string()
+            }
         };
 
         let Some(outpath) = safe_join(output_dir, &decoded_name) else {
@@ -95,7 +98,9 @@ fn detect_cp932_encoding<R: std::io::Read + std::io::Seek>(
         };
 
         let raw_name_bytes = file.name_raw();
-        let name = file.name();
+        let Ok(name) = file.name() else {
+            continue;
+        };
 
         if let Some(sjis_name) = try_decode_shift_jis(raw_name_bytes)
             && contains_japanese_or_cjk(&sjis_name)
@@ -103,7 +108,7 @@ fn detect_cp932_encoding<R: std::io::Read + std::io::Seek>(
             return true;
         }
 
-        if let Some(sjis_name) = decode_cp932_filename(name)
+        if let Some(sjis_name) = decode_cp932_filename(&name)
             && contains_japanese_or_cjk(&sjis_name)
         {
             return true;
