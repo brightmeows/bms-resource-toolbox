@@ -2,6 +2,8 @@ name: Dependabot Auto-Merge
 
 on:
   pull_request:
+    branches:
+      - main
     types:
       - opened
       - synchronize
@@ -11,26 +13,34 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  checks: read
 
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
-      - name: Wait for all checks to pass
-        uses: poseidon/wait-for-status-checks@v0.7.0
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          interval: 10s
-          timeout: 600s
-          # The AI reviewer posts an informational check whose neutral
-          # conclusion would otherwise block the gate.
-          ignore_pattern: "cubic"
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Skip major updates
+        # Major updates stay manual: semver is not a risk model, and required
+        # checks cannot catch runtime behavior changes, especially for build
+        # tools and frameworks. When skipped, the PR stays open for manual
+        # merge.
+        if: steps.metadata.outputs.update-type == 'version-update:semver-major'
+        run: echo "major bump on ${{ steps.metadata.outputs.dependency-names }}, leaving for manual merge"
 
       - name: Enable auto-merge
+        # Patch/minor and security updates merge automatically. GitHub's
+        # server waits for the ruleset's required checks, so there is no
+        # runner-side polling and no 600s timeout failure mode.
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
         run: |
-          gh pr merge --auto --squash "$PR_URL"
+          enabled=$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')
+          [ "$enabled" = "true" ] || gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
