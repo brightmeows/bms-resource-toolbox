@@ -229,8 +229,13 @@ fn set_mtime(path: &Path, dt: Option<zip::DateTime>) {
         u32::from(dt.second()),
     );
     if let Some(dt) = local_dt.single() {
-        let ft = filetime::FileTime::from_unix_time(dt.timestamp(), 0);
-        let _ = filetime::set_file_mtime(path, ft);
+        let timestamp = dt.timestamp();
+        let modified = if timestamp >= 0 {
+            std::time::UNIX_EPOCH + std::time::Duration::from_secs(timestamp.unsigned_abs())
+        } else {
+            std::time::UNIX_EPOCH - std::time::Duration::from_secs(timestamp.unsigned_abs())
+        };
+        let _ = std::fs::set_times(path, std::fs::FileTimes::new().set_modified(modified));
     }
 }
 

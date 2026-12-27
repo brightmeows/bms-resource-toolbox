@@ -250,8 +250,8 @@ async fn move_dir_as_whole(src: &Path, dst: &Path) -> Result<(), std::io::Error>
 
 async fn set_mtime_recursive(src: &Path, dst: &Path) -> Result<(), std::io::Error> {
     let src_meta = fs::metadata(src).await?;
-    let mtime = filetime::FileTime::from_last_modification_time(&src_meta);
-    filetime::set_file_mtime(dst, mtime).map_err(std::io::Error::other)?;
+    let mtime = src_meta.modified()?;
+    std::fs::set_times(dst, std::fs::FileTimes::new().set_modified(mtime))?;
 
     if src_meta.is_dir() {
         let mut entries = fs::read_dir(src).await?;
