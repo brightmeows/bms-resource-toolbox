@@ -256,9 +256,9 @@ async fn process_src_file(
                 copy_files.push(src_path.clone());
                 fs::copy(&src_path, &dst_path).await?;
                 if let Ok(mtime) = src_mtime {
-                    let _ = filetime::set_file_mtime(
+                    let _ = std::fs::set_times(
                         &dst_path,
-                        filetime::FileTime::from_system_time(mtime),
+                        std::fs::FileTimes::new().set_modified(mtime),
                     );
                 }
             }
@@ -266,9 +266,9 @@ async fn process_src_file(
                 move_files.push(src_path.clone());
                 sync_move_file(&src_path, &dst_path).await?;
                 if let Ok(mtime) = src_mtime {
-                    let _ = filetime::set_file_mtime(
+                    let _ = std::fs::set_times(
                         &dst_path,
-                        filetime::FileTime::from_system_time(mtime),
+                        std::fs::FileTimes::new().set_modified(mtime),
                     );
                 }
             }
